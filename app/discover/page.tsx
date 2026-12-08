@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import CineveroDiscover from '@/components/CineveroDiscover';
 
 export const metadata: Metadata = {
@@ -12,7 +13,7 @@ export default function DiscoverPage() {
     <main className="min-h-screen bg-[#f7fcff] pb-10 text-[#17324d]">
       <div className="mx-auto max-w-[1180px] px-4 pt-3 sm:px-6">
         <nav aria-label="Breadcrumb" className="text-[11px] font-semibold text-[#6b879c]">
-          <a href="/" className="hover:text-[#168aad]">Home</a>
+          <Link href="/" className="hover:text-[#168aad]">Home</Link>
           <span className="mx-2">›</span>
           <span className="text-[#8aa0b1]">Discover</span>
         </nav>
