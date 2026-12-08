@@ -2,12 +2,23 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronLeft, Play, Star } from 'lucide-react';
-import { tmdbDetails, tmdbImage, tmdbSeason } from '@/lib/tmdb';
+import { isTmdbNotFound, tmdbDetails, tmdbImage, tmdbSeason } from '@/lib/tmdb';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://cinevero.vercel.app';
 function parseId(value:string){const match=value.match(/-(\d+)$/);return match?Number(match[1]):Number(value)}
 function titleOf(item:any){return item.name||item.original_name||item.title||'Untitled'}
-async function getEpisode(slug:string, seasonParam:string, episodeParam:string){const id=parseId(slug),seasonNumber=Number(seasonParam),episodeNumber=Number(episodeParam);if(!Number.isFinite(id)||!Number.isInteger(seasonNumber)||seasonNumber<1||!Number.isInteger(episodeNumber)||episodeNumber<1)return null;try{const [show,season]=await Promise.all([tmdbDetails('tv',id),tmdbSeason(id,seasonNumber)]);const episode=(season.episodes||[]).find((item:any)=>item.episode_number===episodeNumber);return episode?{id,show,season,episode,seasonNumber,episodeNumber}:null}catch{return null}}
+async function getEpisode(slug:string, seasonParam:string, episodeParam:string){
+  const id=parseId(slug),seasonNumber=Number(seasonParam),episodeNumber=Number(episodeParam);
+  if(!Number.isSafeInteger(id)||id<1||!Number.isInteger(seasonNumber)||seasonNumber<1||!Number.isInteger(episodeNumber)||episodeNumber<1)return null;
+  try {
+    const [show,season]=await Promise.all([tmdbDetails('tv',id),tmdbSeason(id,seasonNumber)]);
+    const episode=(season.episodes||[]).find((item:any)=>item.episode_number===episodeNumber);
+    return episode?{id,show,season,episode,seasonNumber,episodeNumber}:null;
+  } catch(error) {
+    if (isTmdbNotFound(error)) return null;
+    throw error;
+  }
+}
 export async function generateMetadata({params}:{params:Promise<{slug:string;season:string;episode:string}>}):Promise<Metadata>{const {slug,season,episode}=await params;const data=await getEpisode(slug,season,episode);if(!data)return{title:'Episode not found',robots:{index:false}};const showTitle=titleOf(data.show),episodeTitle=data.episode.name||`Episode ${data.episodeNumber}`,overview=typeof data.episode.overview==='string'?data.episode.overview.trim():'';const indexable=Boolean(data.episode.name?.trim()&&overview&&data.episode.air_date);const description=(overview||`${episodeTitle} from ${showTitle}.`).slice(0,160);return{title:`${episodeTitle} – ${showTitle}`,description,robots:{index:indexable,follow:true},alternates:{canonical:`${SITE_URL}/series/${slug}/season/${data.seasonNumber}/episode/${data.episodeNumber}`}}}
 
 export default async function EpisodePage({params}:{params:Promise<{slug:string;season:string;episode:string}>}){const {slug,season,episode:episodeParam}=await params;const data=await getEpisode(slug,season,episodeParam);if(!data)notFound();const {id,show,season:seasonData,episode,seasonNumber,episodeNumber}=data;const showTitle=titleOf(show),episodeTitle=episode.name||`Episode ${episodeNumber}`;const image=episode.still_path?tmdbImage(episode.still_path,'w780'):show.backdrop_path?tmdbImage(show.backdrop_path,'w780'):'';const seriesHref=`/series/${slug}?season=${seasonNumber}`;const episodes=seasonData.episodes||[];const episodeLd={'@context':'https://schema.org','@type':'TVEpisode',name:episodeTitle,episodeNumber,image:image||undefined,description:episode.overview||undefined,partOfSeason:{'@type':'TVSeason',seasonNumber,partOfSeries:{'@type':'TVSeries',name:showTitle}}};return <main className="min-h-screen bg-[#0e0e1d] pb-10 text-white"><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(episodeLd)}} />
