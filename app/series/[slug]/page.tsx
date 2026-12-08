@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { Star, Clock, ExternalLink, Sparkles, Heart } from 'lucide-react';
-import { slugify, tmdbDetails, tmdbImage, tmdbSeason } from '@/lib/tmdb';
+import { isTmdbNotFound, slugify, tmdbDetails, tmdbImage, tmdbSeason } from '@/lib/tmdb';
 import CineveroCommunity from '@/components/CineveroCommunity';
 import WatchProviders from '@/components/WatchProviders';
 import DisplayAd300x250 from '@/components/DisplayAd300x250';
@@ -73,8 +73,11 @@ export async function generateMetadata({ params, searchParams }: { params: Promi
         images: show.poster_path ? [tmdbImage(show.poster_path, 'w780')] : [],
       },
     };
-  } catch {
-    return { title: 'Series not found', robots: { index: false, follow: true } };
+  } catch (error) {
+    if (isTmdbNotFound(error)) {
+      return { title: 'Series not found', robots: { index: false, follow: true } };
+    }
+    throw error;
   }
 }
 
@@ -85,7 +88,12 @@ export default async function SeriesPage({ params, searchParams }: { params: Pro
   if (!Number.isFinite(id)) notFound();
 
   let show: any;
-  try { show = await tmdbDetails('tv', id); } catch { notFound(); }
+  try {
+    show = await tmdbDetails('tv', id);
+  } catch (error) {
+    if (isTmdbNotFound(error)) notFound();
+    throw error;
+  }
 
   const title = titleOf(show);
   const year = (show.first_air_date || '').slice(0, 4);
@@ -97,7 +105,12 @@ export default async function SeriesPage({ params, searchParams }: { params: Pro
   const selectedSeason = Number.isFinite(requestedSeason) && requestedSeason > 0 ? requestedSeason : seasons[0]?.season_number;
   const requestedPage = Number(pageParam);
   const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
-  const seasonData = selectedSeason ? await tmdbSeason(id, selectedSeason).catch(() => null) : null;
+  const seasonData = selectedSeason
+    ? await tmdbSeason(id, selectedSeason).catch(error => {
+        if (isTmdbNotFound(error)) return null;
+        throw error;
+      })
+    : null;
   const allEpisodes = seasonData?.episodes || [];
   const totalPages = Math.max(1, Math.ceil(allEpisodes.length / EPISODES_PER_PAGE));
   const safePage = Math.min(page, totalPages);
