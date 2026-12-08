@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import CatalogHome from '@/components/CatalogHome';
-import AdSenseUnit from '@/components/AdSenseUnit';
 import AiSeoSignals from '@/components/AiSeoSignals';
 import { tmdbAnimeHome, tmdbNowPlaying, tmdbPopular, tmdbTrending, tmdbUpcoming, type TmdbTitle } from '@/lib/tmdb';
 
@@ -49,7 +48,6 @@ export default async function HomePage() {
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteLd) }} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd) }} />
-    <AdSenseUnit />
     <CatalogHome trending={compactHomeItems(trending.results)} popularMovies={compactHomeItems(popularMovies.results)} popularSeries={compactHomeItems(popularSeries.results.map((x) => ({ ...x, media_type: 'tv' as const })))} latestMovies={compactHomeItems(latestMovies.results.map((x) => ({ ...x, media_type: 'movie' as const })))} upcoming={compactHomeItems(upcoming.results.map((x) => ({ ...x, media_type: 'movie' as const })))} anime={compactHomeItems(anime.results)} />
     <AiSeoSignals />
   </>;
