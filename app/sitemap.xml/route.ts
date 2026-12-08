@@ -35,12 +35,19 @@ export async function GET() {
   }
 
   if (countFailed) {
-    return new NextResponse('Sitemap temporarily unavailable. Please retry shortly.', {
-      status: 503,
+    // Keep the sitemap index valid while the catalog database is unavailable.
+    // Publish only the independent static sitemap; catalog shards are omitted
+    // until their counts can be read safely from the database.
+    const fallbackBody = `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap><loc>${xml(`${SITE_URL}/sitemap-static.xml`)}</loc></sitemap>
+</sitemapindex>`;
+
+    return new NextResponse(fallbackBody, {
       headers: {
-        'Content-Type': 'text/plain; charset=utf-8',
+        'Content-Type': 'application/xml; charset=utf-8',
         'Cache-Control': 'no-store',
-        'Retry-After': '300',
+        'X-Cinevero-Sitemap-Status': 'catalog-temporarily-unavailable',
       },
     });
   }
