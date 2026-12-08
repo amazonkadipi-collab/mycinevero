@@ -7,13 +7,14 @@ button,a,input { -webkit-tap-highlight-color:transparent; }
 button,a { transition:color 160ms ease,background-color 160ms ease,border-color 160ms ease,opacity 160ms ease,transform 160ms ease,box-shadow 160ms ease; }
 ::selection { background:#168aad;color:white; }
 
-.cinevero-native-ad { width:100%; max-width:100%; box-sizing:border-box; margin-left:auto; margin-right:auto; padding:10px 12px 12px; border:1px solid #d8edf3; border-radius:16px; background:#ffffff; overflow:hidden; }
-.cinevero-native-ad__label { display:block; margin:0 0 7px; font-size:9px; line-height:1; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:#7891a3; opacity:.8; }
+.cinevero-native-ad { width:100%; max-width:100%; box-sizing:border-box; margin-left:auto; margin-right:auto; padding:0; border:0; border-radius:0; background:transparent; overflow:hidden; }
+.cinevero-native-ad:has(.cinevero-native-ad__widget:empty) { display:none; }
+.cinevero-native-ad__label { display:block; margin:0 0 7px; font-size:11px; line-height:1.2; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:#a1a1aa; }
 .cinevero-native-ad__widget { width:100%; max-width:100%; min-width:0; box-sizing:border-box; overflow:hidden; }
 .cinevero-native-ad__widget > *, .cinevero-native-ad__widget iframe, .cinevero-native-ad__widget img { max-width:100% !important; box-sizing:border-box; }
-@media (min-width:768px) { .cinevero-native-ad { margin-top:22px; margin-bottom:22px; padding:11px 14px 14px; } .cinevero-native-ad__label { margin-bottom:8px; } }
-@media (max-width:767px) { .cinevero-native-ad { margin-top:14px; margin-bottom:14px; padding:9px 10px 10px; border-radius:14px; } }
-@media (max-width:380px) { .cinevero-native-ad { padding:8px 9px 9px; border-radius:12px; } }
+@media (min-width:768px) { .cinevero-native-ad { margin-top:18px; margin-bottom:18px; } .cinevero-native-ad__label { margin-bottom:8px; } }
+@media (max-width:767px) { .cinevero-native-ad { margin-top:12px; margin-bottom:12px; } }
+@media (max-width:380px) { .cinevero-native-ad { margin-top:10px; margin-bottom:10px; } }
 
 /* All cast portraits use the same circular avatar treatment. */
 main section:has(h2) .aspect-\[3\/4\]:has(img:not([alt*="poster"])),
