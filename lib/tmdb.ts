@@ -40,6 +40,17 @@ export type TmdbTitle = {
 export type TmdbSeason = { id: number; season_number: number; name?: string; overview?: string; air_date?: string | null; episode_count?: number; poster_path?: string | null; episodes?: TmdbEpisode[] };
 export type TmdbEpisode = { id: number; episode_number: number; name: string; overview?: string; air_date?: string | null; runtime?: number | null; vote_average?: number; still_path?: string | null };
 
+export class TmdbHttpError extends Error {
+  constructor(public readonly status: number) {
+    super(`TMDB returned HTTP ${status}`);
+    this.name = 'TmdbHttpError';
+  }
+}
+
+export function isTmdbNotFound(error: unknown): boolean {
+  return error instanceof TmdbHttpError && error.status === 404;
+}
+
 function token() {
   const value = process.env.TMDB_READ_ACCESS_TOKEN?.trim();
   if (!value) throw new Error('TMDB_READ_ACCESS_TOKEN is not configured');
@@ -73,7 +84,7 @@ async function tmdbFetch<T>(
     },
   });
 
-  if (!response.ok) throw new Error(`TMDB returned HTTP ${response.status}`);
+  if (!response.ok) throw new TmdbHttpError(response.status);
   return response.json() as Promise<T>;
 }
 
