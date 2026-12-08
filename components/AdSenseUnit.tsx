@@ -34,7 +34,7 @@ export default function AdSenseUnit() {
 
   return (
     <section aria-label="Advertisement" className="cinevero-native-ad">
-      <div className="cinevero-native-ad__label">Advertisement</div>
+      <div className="cinevero-native-ad__label">Sponsored</div>
       <div
         ref={widgetRef}
         id={NATIVE_CONTAINER_ID}
