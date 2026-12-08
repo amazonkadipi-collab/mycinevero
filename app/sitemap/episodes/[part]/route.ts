@@ -22,7 +22,23 @@ export async function GET(
     return new NextResponse('Not Found', { status: 404 });
   }
 
-  const rows = await getCatalogEpisodeSitemapRows(part);
+  let rows;
+  try {
+    rows = await getCatalogEpisodeSitemapRows(part);
+  } catch (error) {
+    console.error('[sitemap:episodes] Could not load episode sitemap shard', {
+      part,
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return new NextResponse('Episode sitemap temporarily unavailable. Please retry shortly.', {
+      status: 503,
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'Retry-After': '300',
+      },
+    });
+  }
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${rows.map(row => {
