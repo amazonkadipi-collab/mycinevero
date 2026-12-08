@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
-const NATIVE_SRC = 'https://pl31325870.profitableratecpmnetwork.com/03019123fc56ad60d24677c8faf7c4a1/invoke.js';
+const NATIVE_SRC = 'https://bancadeltempoidea.org/21/03019123fc56ad60d24677c8faf7c4a1';
 const NATIVE_CONTAINER_ID = 'container-03019123fc56ad60d24677c8faf7c4a1';
 
 export default function AdSenseUnit() {
@@ -18,12 +18,12 @@ export default function AdSenseUnit() {
 
     const script = document.createElement('script');
     script.async = true;
+    script.setAttribute('fetchpriority', 'high');
     script.setAttribute('data-cfasync', 'false');
     script.src = NATIVE_SRC;
 
-    // Keep the Adsterra code structure intact: the container exists before
-    // the async script is inserted, and the script is a sibling of the container.
-    parent.appendChild(script);
+    // Match Adsterra's supplied snippet: script immediately before its container.
+    parent.insertBefore(script, widget);
 
     return () => {
       script.remove();
