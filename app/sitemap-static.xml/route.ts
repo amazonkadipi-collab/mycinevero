@@ -4,7 +4,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://cinevero.vercel.ap
 
 const GENRES = ['action','adventure','animation','comedy','crime','documentary','drama','family','fantasy','horror','mystery','romance','science-fiction','thriller','western'];
 const GUIDES = ['how-to-choose-a-movie-by-mood','what-to-watch-when-you-have-90-minutes','movie-or-tv-series','how-cinevero-recommendations-work','how-to-find-a-good-movie-without-scrolling-forever'];
-const TRUST_ROUTES = ['about','guides','faq','privacy-policy','terms','dmca','contact'];
+const TRUST_ROUTES = ['about','faq','privacy-policy','terms','dmca','contact'];
 
 function xml(value: string) {
   return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/'/g, '&apos;');
@@ -28,7 +28,7 @@ export async function GET() {
 
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${routes.map(url => `  <url><loc>${xml(url)}</loc></url>`).join('\n')}
+${routes.map(url => `  <url><loc>${xml(url)}</loc></url>`).join('\\n')}
 </urlset>`;
 
   return new NextResponse(body, {
