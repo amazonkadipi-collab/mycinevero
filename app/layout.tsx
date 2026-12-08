@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import LegalFooter from '@/components/LegalFooter';
 import SiteHeader from '@/components/SiteHeader';
+import AdSenseUnit from '@/components/AdSenseUnit';
 import VercelAnalyticsScript from '@/components/VercelAnalyticsScript';
 
 const GOOGLE_SITE_VERIFICATION = 'WkXRsZNaG77qk0yXebhvc_3VAHqFVP7NsvdVhtFSO5A';
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body suppressHydrationWarning>
         <VercelAnalyticsScript />
         <SiteHeader />
+        <AdSenseUnit />
         {children}
         <LegalFooter />
       </body>
