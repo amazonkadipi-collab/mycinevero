@@ -24,7 +24,24 @@ export async function GET(
     return new NextResponse('Not Found', { status: 404 });
   }
 
-  const rows = await getCatalogSitemapRows(category, part);
+  let rows: Awaited<ReturnType<typeof getCatalogSitemapRows>>;
+  try {
+    rows = await getCatalogSitemapRows(category, part);
+  } catch (error) {
+    console.error('[sitemap:catalog] Could not load catalog sitemap shard', {
+      category,
+      part,
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return new NextResponse('Catalog sitemap temporarily unavailable. Please retry shortly.', {
+      status: 503,
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'Retry-After': '300',
+      },
+    });
+  }
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${rows.map(row => {
